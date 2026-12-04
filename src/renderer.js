@@ -219,13 +219,13 @@ terminalConnect.addEventListener("click", async () => {
   terminalCommand.disabled = false;
   document.getElementById("terminalSend").disabled = false;
   terminalCommand.focus();
-  appendTerminalOutput("\\r\\n[Connected to Kali Linux]\\r\\n");
+  appendTerminalOutput("\r\n[Connected to Kali Linux]\r\n");
 });
 document.getElementById("terminalForm").addEventListener("submit", async event => {
   event.preventDefault();
   const command = terminalCommand.value;
   if (!command.trim()) return;
-  const result = await window.kaliWindows.writeTerminal(command + "\\n");
+  const result = await window.kaliWindows.writeTerminal(command + "\n");
   if (!result.ok) notify(result.message || "Could not send command.");
   terminalCommand.value = "";
 });
