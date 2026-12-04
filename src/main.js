@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, shell } = require("electron");
 const path = require("node:path");
 const { getWslStatus, startKaliInstall } = require("./wsl");
 const { launchWslTerminal, openLinuxHome, installPackages, updatePackageIndex, validatePackageNames } = require("./linux-tools");
+const { getControlCenterMetrics, openServiceAction } = require("./linux-control");
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -43,6 +44,14 @@ ipcMain.handle("linux:install-packages", async (_event, input) => {
     const packages = validatePackageNames(input);
     return installPackages(packages);
   } catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle("linux:metrics", async () => {
+  try { await requireKali(); return { ok: true, data: await getControlCenterMetrics() }; }
+  catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle("linux:service-action", async (_event, service, action) => {
+  try { await requireKali(); return openServiceAction(service, action); }
+  catch (error) { return { ok: false, message: error.message }; }
 });
 ipcMain.handle("app:open-docs", () => shell.openExternal("https://www.kali.org/docs/"));
 app.whenReady().then(() => {
