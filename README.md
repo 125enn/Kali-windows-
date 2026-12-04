@@ -2,17 +2,21 @@
 
 An unofficial Electron desktop companion for running Kali Linux on Windows 11 through WSL2.
 
-## Current foundation
-- Electron desktop dashboard with a dark Kali-inspired interface.
-- WSL distribution detection and Kali status display.
-- Safe terminal launch through a fixed WSL command.
-- Unit tests for WSL distribution parsing.
-- GitHub Actions workflow that tests and packages a Windows installer.
+## Current features
+- Electron desktop dashboard with WSL/Kali status.
+- WSL2/Kali installation hand-off to the Windows administrator prompt.
+- Multiple Kali terminal windows using Windows Terminal.
+- Tools manager for installing selected APT packages and refreshing package lists.
+- Curated starter packages: Nmap, Git, cURL, Python 3, WHOIS, DNS utilities, net-tools and htop.
+- Custom package installation with strict package-name validation (no shell command strings).
+- Linux home-folder shortcut that opens the WSL filesystem in Windows File Explorer.
+- GitHub Actions workflow for Windows installer packaging.
+- Automated unit tests for WSL parsing and package-name/command validation.
 
 ## Requirements
 - Windows 11
-- WSL2 enabled
-- Kali Linux distribution installed from a trusted source
+- WSL2 and the Kali Linux distribution
+- Windows Terminal for the integrated new-terminal actions (available separately from WSL)
 - Node.js 22+ to build locally
 
 ## Run locally
@@ -26,7 +30,7 @@ npm start
 ```powershell
 npm run dist
 ```
-The installer is written to `dist/`. You can also run the **Build Windows installer** workflow from the GitHub Actions tab.
+The installer is written to `dist/`. You can also run **Build Windows installer** from the GitHub Actions tab.
 
 ## Install Kali in WSL2
 Open PowerShell as Administrator and run:
@@ -36,5 +40,13 @@ wsl --install -d kali-linux
 ```
 Restart Windows if prompted, then complete Kali's first-run username and password setup.
 
+## Using the tools manager
+1. Open **Tools manager** in Kali Windows.
+2. Select one or more curated packages, or enter Debian package names.
+3. Choose **Install selected**. A new Kali terminal opens and runs APT so progress and any sudo password prompt remain visible.
+4. Choose **Update package lists** before installing if APT reports stale package metadata.
+
+The Linux files page opens the WSL home directory in File Explorer. Keep Linux project files inside the WSL filesystem for better Linux tool compatibility.
+
 ## Safety
-This project is a desktop launcher and learning environment. Use security tools only on systems and networks you own or are explicitly authorized to test. It is not affiliated with Offensive Security or the Kali Linux project.
+This application launches package-manager commands using fixed executable arguments and validates custom package names. Use Kali security tools only on systems and networks you own or are explicitly authorized to test. This project is not affiliated with Offensive Security or the Kali Linux project.
