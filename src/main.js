@@ -60,12 +60,17 @@ ipcMain.handle("terminal:start", async (event) => {
     await requireKali();
     return terminalSession.start(
       output => { if (!event.sender.isDestroyed()) event.sender.send("terminal:data", output); },
-      code => { if (!event.sender.isDestroyed()) event.sender.send("terminal:exit", code); }
+      code => { if (!event.sender.isDestroyed()) event.sender.send("terminal:exit", code); },
+      100, 30
     );
   } catch (error) { return { ok: false, message: error.message }; }
 });
 ipcMain.handle("terminal:write", (_event, input) => {
   try { return terminalSession.write(input); }
+  catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle("terminal:resize", (_event, cols, rows) => {
+  try { return terminalSession.resize(cols, rows); }
   catch (error) { return { ok: false, message: error.message }; }
 });
 ipcMain.handle("terminal:stop", () => terminalSession.stop());
