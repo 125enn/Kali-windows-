@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kali Windows</title><link rel="stylesheet" href="styles.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kali Windows</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css"></head>
 <body>
   <aside class="sidebar">
     <div class="brand"><span class="mark">K</span><div><strong>KALI</strong><small>WINDOWS</small></div></div>
@@ -45,8 +45,8 @@
     </section>
     <section id="terminalPage" class="page">
       <div class="section-heading"><div><h2>Kali terminal</h2><p>Run shell commands directly inside your Kali WSL environment.</p></div><div class="control-actions"><span id="terminalState" class="muted">Disconnected</span><button class="secondary" id="terminalConnect">Connect</button><button class="secondary" id="terminalClear">Clear</button></div></div>
-      <div class="terminal-shell"><div class="terminal-top"><span></span><span></span><span></span><b>kali@windows: ~</b></div><pre id="terminalOutput" aria-live="polite">Click Connect to start a Kali shell.\n</pre><form id="terminalForm" class="terminal-input-row"><label for="terminalCommand">kali $</label><input id="terminalCommand" autocomplete="off" spellcheck="false" placeholder="Enter a command…" disabled><button class="primary" id="terminalSend" type="submit" disabled>Run</button></form></div>
-      <p class="hint">This is a command-line shell over WSL standard input/output. Full-screen terminal applications that require a PTY (for example, interactive htop) are not supported in this first version.</p>
+      <div class="terminal-shell"><div class="terminal-top"><span></span><span></span><span></span><b>Kali Linux · WSL2 · xterm</b><span class="terminal-top-spacer"></span><button id="terminalDisconnect" class="terminal-tool-button" type="button">Disconnect</button></div><div id="terminalViewport" class="terminal-viewport" aria-label="Kali Linux terminal"></div></div>
+      <p class="hint">Full interactive terminal with PTY support, terminal resizing, ANSI colors, keyboard shortcuts and full-screen terminal applications such as htop.</p>
     </section>
     <section id="toolsPage" class="page">
       <div class="section-heading"><div><h2>Tools manager</h2><p>Choose packages to install through Kali's APT package manager.</p></div><button class="secondary" id="updatePackages">Update package lists</button></div>
@@ -70,5 +70,5 @@
     <footer>KALI WINDOWS <span>Unofficial community desktop companion · Not affiliated with Kali Linux</span></footer>
     <div id="message" role="status" aria-live="polite"></div>
   </main>
-  <script src="renderer.js"></script>
+  <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script><script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script><script src="renderer.js"></script>
 </body></html>
