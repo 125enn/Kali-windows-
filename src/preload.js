@@ -6,5 +6,7 @@ contextBridge.exposeInMainWorld("kaliWindows", {
   openLinuxHome: () => ipcRenderer.invoke("linux:open-home"),
   updatePackageIndex: () => ipcRenderer.invoke("linux:update-packages"),
   installPackages: packages => ipcRenderer.invoke("linux:install-packages", packages),
+  getControlCenterMetrics: () => ipcRenderer.invoke("linux:metrics"),
+  serviceAction: (service, action) => ipcRenderer.invoke("linux:service-action", service, action),
   openDocs: () => ipcRenderer.invoke("app:open-docs")
 });
