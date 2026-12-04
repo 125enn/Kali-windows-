@@ -68,5 +68,5 @@ test("accepts normal terminal commands and multiline input", () => {
 
 test("rejects oversized and null-byte terminal input", () => {
   assert.throws(() => validateTerminalInput("x".repeat(8193)), /too long/);
-  assert.throws(() => validateTerminalInput("bad\\0input"), /invalid character/);
+  assert.throws(() => validateTerminalInput("bad\0input"), /invalid character/);
 });
