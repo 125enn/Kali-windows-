@@ -35,14 +35,14 @@ const { parseControlCenterOutput, validateServiceName } = require("../src/linux-
 
 test("parses CPU, memory, disk, interfaces, processes and services from metrics output", () => {
   const parsed = parseControlCenterOutput([
-    "cpu|0.42|0.30|0.20",
+    "cpu|23.5",\n    "load|0.42|0.30|0.20",
     "memory|4096|2048|8192",
     "disk|/|40|100|40%",
     "interface|eth0|UP|172.20.1.2/20",
     "process|123|sshd|1.2|0.4",
     "service|ssh.service|active|running"
   ].join("\\n"));
-  assert.equal(parsed.cpu.load1, 0.42);
+  assert.equal(parsed.cpu.usagePercent, 23.5);\n  assert.equal(parsed.cpu.load1, 0.42);
   assert.equal(parsed.memory.usedMb, 2048);
   assert.equal(parsed.disks[0].mount, "/");
   assert.equal(parsed.interfaces[0].name, "eth0");
