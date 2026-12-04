@@ -70,3 +70,36 @@ test("rejects oversized and null-byte terminal input", () => {
   assert.throws(() => validateTerminalInput("x".repeat(8193)), /too long/);
   assert.throws(() => validateTerminalInput("bad\0input"), /invalid character/);
 });
+
+const { validateTerminalSize, createTerminalSession } = require("../src/terminal");
+
+test("validates terminal dimensions and rejects invalid sizes", () => {
+  assert.deepEqual(validateTerminalSize(100, 30), { cols: 100, rows: 30 });
+  assert.throws(() => validateTerminalSize(0, 30), /Invalid terminal dimensions/);
+  assert.throws(() => validateTerminalSize(100, 1000), /Invalid terminal dimensions/);
+});
+
+test("resizes a live PTY and reports terminal lifecycle", () => {
+  const listeners = {};
+  const writes = [];
+  const pty = {
+    write: value => writes.push(value),
+    resize: (cols, rows) => writes.push("resize:" + cols + "x" + rows),
+    kill: () => { if (listeners.exit) listeners.exit({ exitCode: 0 }); },
+    onData: callback => { listeners.data = callback; },
+    onExit: callback => { listeners.exit = callback; }
+  };
+  const session = createTerminalSession({ spawnPty: () => pty });
+  const output = [];
+  const exits = [];
+  assert.equal(session.start(data => output.push(data), code => exits.push(code), 90, 28).ok, true);
+  listeners.data("hello");
+  session.write("ls\r");
+  session.resize(120, 40);
+  assert.deepEqual(output, ["hello"]);
+  assert.deepEqual(writes, ["ls\r", "resize:120x40"]);
+  assert.equal(session.isRunning(), true);
+  session.stop();
+  assert.deepEqual(exits, [0]);
+  assert.equal(session.isRunning(), false);
+});
