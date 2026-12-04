@@ -5,7 +5,7 @@ const execFileAsync = promisify(execFile);
 function parseDistroList(output) {
   return String(output || "").replace(/\0/g, "").split(/\r?\n/)
     .map(line => line.replace(/^\s*\*?\s*/, "").trim())
-    .filter(Boolean).filter(line => !/^NAME\s/i.test(line))
+    .filter(Boolean).filter(line => !/^NAME(?:\s|$)/i.test(line))
     .map(line => line.split(/\s+/)[0]);
 }
 
