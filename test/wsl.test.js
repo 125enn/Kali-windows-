@@ -66,8 +66,10 @@ test("accepts normal terminal commands and multiline input", () => {
   assert.equal(validateTerminalInput("pwd\nls -la\n"), "pwd\nls -la\n");
 });
 
-test("rejects oversized and null-byte terminal input", () => {
-  assert.throws(() => validateTerminalInput("x".repeat(8193)), /too long/);
+test("accepts the maximum terminal input size and rejects larger or null-byte input", () => {
+  const maximumInput = "x".repeat(65536);
+  assert.equal(validateTerminalInput(maximumInput), maximumInput);
+  assert.throws(() => validateTerminalInput("x".repeat(65537)), /too large/);
   assert.throws(() => validateTerminalInput("bad\0input"), /invalid character/);
 });
 
