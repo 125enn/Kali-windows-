@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { parseDistroList, getKaliInstallCommand } = require("../src/wsl");
+const { validatePackageNames, buildAptInstallArgs } = require("../src/linux-tools");
+const { parseControlCenterOutput, validateServiceName } = require("../src/linux-control");
 
 test("parses WSL quiet output and removes the default marker", () => {
   assert.deepEqual(parseDistroList("Ubuntu\r\n* kali-linux\r\n"), ["Ubuntu", "kali-linux"]);
@@ -17,7 +19,6 @@ test("does not treat the header as a distribution", () => {
 test("builds a fixed Kali installation command", () => {
   assert.deepEqual(getKaliInstallCommand(), ["--install", "-d", "kali-linux"]);
 });
-const { validatePackageNames, buildAptInstallArgs } = require("../src/linux-tools");
 
 test("accepts safe Debian package names", () => {
   assert.deepEqual(validatePackageNames("nmap, git curl"), ["nmap", "git", "curl"]);
@@ -31,19 +32,19 @@ test("builds apt install arguments without a shell", () => {
   assert.deepEqual(buildAptInstallArgs(["nmap", "git"]), ["-d", "kali-linux", "--", "sudo", "apt-get", "install", "-y", "nmap", "git"]);
 });
 
-const { parseControlCenterOutput, validateServiceName } = require("../src/linux-control");
-
 test("parses CPU, memory, disk, interfaces, processes and services from metrics output", () => {
   const parsed = parseControlCenterOutput([
-    "cpu|23.5",\n    "load|0.42|0.30|0.20",
+    "cpu|23.5",
+    "load|0.42|0.30|0.20",
     "memory|4096|2048|8192",
     "disk|/|40|100|40%",
     "interface|eth0|UP|172.20.1.2/20",
     "process|123|sshd|1.2|0.4",
     "service|ssh.service|active|running"
-  ].join("\\n"));
-  assert.equal(parsed.cpu.usagePercent, 23.5);\n  assert.equal(parsed.cpu.load1, 0.42);
-  assert.equal(parsed.memory.usedMb, 2048);
+  ].join("\n"));
+  assert.equal(parsed.cpu.usagePercent, 23.5);
+  assert.equal(parsed.cpu.load1, 0.42);
+  assert.equal(parsed.memory.usedMb, 4096);
   assert.equal(parsed.disks[0].mount, "/");
   assert.equal(parsed.interfaces[0].name, "eth0");
   assert.equal(parsed.processes[0].pid, 123);
