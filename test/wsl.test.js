@@ -17,3 +17,16 @@ test("does not treat the header as a distribution", () => {
 test("builds a fixed Kali installation command", () => {
   assert.deepEqual(getKaliInstallCommand(), ["--install", "-d", "kali-linux"]);
 });
+const { validatePackageNames, buildAptInstallArgs } = require("../src/linux-tools");
+
+test("accepts safe Debian package names", () => {
+  assert.deepEqual(validatePackageNames("nmap, git curl"), ["nmap", "git", "curl"]);
+});
+
+test("rejects shell metacharacters and malformed package names", () => {
+  assert.throws(() => validatePackageNames("nmap; rm -rf /"), /Invalid package name/);
+});
+
+test("builds apt install arguments without a shell", () => {
+  assert.deepEqual(buildAptInstallArgs(["nmap", "git"]), ["-d", "kali-linux", "--", "sudo", "apt-get", "install", "-y", "nmap", "git"]);
+});
