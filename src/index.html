@@ -10,6 +10,7 @@
       <button class="nav" data-page="tools">▦　 Tools manager</button>
       <button class="nav" data-page="files">▤　 Linux files</button>
       <button class="nav" data-page="control">◉　 Control center</button>
+      <button class="nav" data-page="terminal">⌁　 Integrated terminal</button>
     </nav>
     <p class="side-label lower-label">QUICK ACTIONS</p>
     <button class="nav" id="sidebarTerminal">⌁　 New terminal</button>
@@ -41,6 +42,11 @@
       </div>
       <article class="panel services-panel"><div class="panel-heading"><div><h3>Linux services</h3><p>Service actions open in a visible terminal and may ask for your sudo password.</p></div><span>SYSTEMD</span></div><div id="servicesList" class="data-list"><p class="empty">Refresh to load services.</p></div></article>
       <p class="hint">Telemetry refreshes automatically every 10 seconds while this page is open. Service availability depends on whether systemd is enabled in your WSL Kali installation.</p>
+    </section>
+    <section id="terminalPage" class="page">
+      <div class="section-heading"><div><h2>Kali terminal</h2><p>Run shell commands directly inside your Kali WSL environment.</p></div><div class="control-actions"><span id="terminalState" class="muted">Disconnected</span><button class="secondary" id="terminalConnect">Connect</button><button class="secondary" id="terminalClear">Clear</button></div></div>
+      <div class="terminal-shell"><div class="terminal-top"><span></span><span></span><span></span><b>kali@windows: ~</b></div><pre id="terminalOutput" aria-live="polite">Click Connect to start a Kali shell.\n</pre><form id="terminalForm" class="terminal-input-row"><label for="terminalCommand">kali $</label><input id="terminalCommand" autocomplete="off" spellcheck="false" placeholder="Enter a command…" disabled><button class="primary" id="terminalSend" type="submit" disabled>Run</button></form></div>
+      <p class="hint">This is a command-line shell over WSL standard input/output. Full-screen terminal applications that require a PTY (for example, interactive htop) are not supported in this first version.</p>
     </section>
     <section id="toolsPage" class="page">
       <div class="section-heading"><div><h2>Tools manager</h2><p>Choose packages to install through Kali's APT package manager.</p></div><button class="secondary" id="updatePackages">Update package lists</button></div>
