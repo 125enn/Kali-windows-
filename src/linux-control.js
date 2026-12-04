@@ -3,8 +3,8 @@ const { promisify } = require("node:util");
 const execFileAsync = promisify(execFile);
 
 const METRICS_SCRIPT = [
-  "printf 'cpu|'",
-  "awk '{print $1 \"|\" $2 \"|\" $3}' /proc/loadavg",
+  "CPU1=$(awk '/^cpu / {print $2+$3+$4+$5+$6+$7+$8, $5+$6}' /proc/stat); sleep 0.25; CPU2=$(awk '/^cpu / {print $2+$3+$4+$5+$6+$7+$8, $5+$6}' /proc/stat); awk -v a=\"$CPU1\" -v b=\"$CPU2\" 'BEGIN {split(a,x); split(b,y); total=y[1]-x[1]; idle=y[2]-x[2]; if(total>0) printf \"cpu|%.1f\\n\", (total-idle)*100/total; else print \"cpu|0\"}'",
+  "awk '{printf \"load|%s|%s|%s\\n\", $1, $2, $3}' /proc/loadavg",
   "awk '/MemTotal:/ {t=$2} /MemAvailable:/ {a=$2} END {printf \"memory|%.0f|%.0f|%.0f\\n\", (t-a)/1024, a/1024, t/1024}' /proc/meminfo",
   "df -Pk / | awk 'NR==2 {printf \"disk|/|%.0f|%.0f|%s\\n\", $3/1024, $2/1024, $5}'",
   "ip -o -brief addr show up 2>/dev/null | awk '{printf \"interface|%s|%s|%s\\n\", $1, $2, $3}'",
@@ -17,9 +17,13 @@ function parseControlCenterOutput(output) {
   for (const line of String(output || "").split(/\r?\n/).filter(Boolean)) {
     const [type, ...parts] = line.split("|");
     if (type === "cpu") {
+      const usagePercent = Number(parts[0]);
+      if (parts.length !== 1 || !Number.isFinite(usagePercent) || usagePercent < 0 || usagePercent > 100) throw new Error("Invalid CPU metrics.");
+      result.cpu = { usagePercent };
+    } else if (type === "load") {
       const values = parts.map(Number);
-      if (values.length !== 3 || values.some(value => !Number.isFinite(value))) throw new Error("Invalid CPU metrics.");
-      result.cpu = { load1: values[0], load5: values[1], load15: values[2] };
+      if (values.length !== 3 || values.some(value => !Number.isFinite(value))) throw new Error("Invalid CPU load metrics.");
+      result.cpu = { ...(result.cpu || {}), load1: values[0], load5: values[1], load15: values[2] };
     } else if (type === "memory") {
       const values = parts.map(Number);
       if (values.length !== 3 || values.some(value => !Number.isFinite(value) || value < 0)) throw new Error("Invalid memory metrics.");
