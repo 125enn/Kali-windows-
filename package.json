@@ -1,0 +1,23 @@
+{
+  "name": "kali-windows",
+  "version": "0.1.0",
+  "description": "A Windows desktop launcher and setup assistant for Kali Linux on WSL2",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.125enn.kaliwindows",
+    "productName": "Kali Windows",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "scripts/**/*", "package.json"],
+    "win": { "target": ["nsis"], "artifactName": "Kali-Windows-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true }
+  }
+}
