@@ -3,6 +3,8 @@ const path = require("node:path");
 const { getWslStatus, startKaliInstall } = require("./wsl");
 const { launchWslTerminal, openLinuxHome, installPackages, updatePackageIndex, validatePackageNames } = require("./linux-tools");
 const { getControlCenterMetrics, openServiceAction } = require("./linux-control");
+const { createTerminalSession } = require("./terminal");
+const terminalSession = createTerminalSession();
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -53,6 +55,20 @@ ipcMain.handle("linux:service-action", async (_event, service, action) => {
   try { await requireKali(); return openServiceAction(service, action); }
   catch (error) { return { ok: false, message: error.message }; }
 });
+ipcMain.handle("terminal:start", async (event) => {
+  try {
+    await requireKali();
+    return terminalSession.start(
+      output => { if (!event.sender.isDestroyed()) event.sender.send("terminal:data", output); },
+      code => { if (!event.sender.isDestroyed()) event.sender.send("terminal:exit", code); }
+    );
+  } catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle("terminal:write", (_event, input) => {
+  try { return terminalSession.write(input); }
+  catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle("terminal:stop", () => terminalSession.stop());
 ipcMain.handle("app:open-docs", () => shell.openExternal("https://www.kali.org/docs/"));
 app.whenReady().then(() => {
   createWindow();
