@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kali Windows</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="mark">K</span><div><strong>KALI</strong><small>WINDOWS</small></div></div>
+    <nav><button class="nav active">◈　 Overview</button><button class="nav" id="terminalNav">⌁　 Terminal</button><button class="nav" id="toolsNav">▦　 Tools</button></nav>
+    <div class="side-note">Kali Linux running on Windows, powered by WSL2.</div>
+  </aside>
+  <main>
+    <header><div><p class="eyebrow">LINUX WORKSPACE</p><h1>Your security lab.</h1><p class="muted">A clean home for your Kali environment on Windows.</p></div><div class="status-pill"><i></i><span id="statusText">Checking system…</span></div></header>
+    <section class="hero">
+      <div><p class="eyebrow">YOUR ENVIRONMENT</p><h2>Kali Linux <span>↗</span></h2><p id="environmentText">Checking whether WSL2 and Kali are ready.</p><button class="primary" id="setupButton">Check environment</button><button class="secondary" id="terminalButton">Open Kali terminal</button></div>
+      <div class="orb"><div class="orb-inner">K</div></div>
+    </section>
+    <section class="cards">
+      <article class="card"><div class="card-icon">⌘</div><h3>Terminal</h3><p>Launch your Kali shell in a native Windows terminal.</p><button class="text-button" id="openTerminalCard">Open terminal →</button></article>
+      <article class="card"><div class="card-icon">⬡</div><h3>Tools</h3><p>Prepare a curated toolbox for learning and authorized testing.</p><span class="tag">Coming next</span></article>
+      <article class="card"><div class="card-icon">▤</div><h3>Documentation</h3><p>Quick access to official Kali and WSL guides.</p><button class="text-button" id="docsButton">Read the guides →</button></article>
+    </section>
+    <footer>KALI WINDOWS <span>Unofficial community desktop companion · Not affiliated with Kali Linux</span></footer>
+    <div id="message" role="status" aria-live="polite"></div>
+  </main>
+  <script src="renderer.js"></script>
+</body></html>
