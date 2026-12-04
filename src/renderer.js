@@ -16,7 +16,8 @@ const pages = {
   overview: ["Your security lab.", "A home for your Kali environment on Windows."],
   tools: ["Tools manager.", "Install and maintain packages in your Kali environment."],
   files: ["Linux workspace.", "Browse files stored inside your Kali distribution."],
-  control: ["Advanced control center.", "Monitor and manage your Kali Linux environment."]
+  control: ["Advanced control center.", "Monitor and manage your Kali Linux environment."],
+  terminal: ["Integrated Kali terminal.", "Run commands directly inside your Kali WSL environment."]
 };
 
 function showPage(name) {
@@ -105,7 +106,8 @@ async function refreshControlCenter() {
   } catch (error) { notify(error.message || "Could not refresh system metrics."); }
   finally { button.disabled = false; }
 }
-\nasync function refreshStatus() {
+
+async function refreshStatus() {
   statusText.textContent = "Checking system…";
   setupButton.disabled = true;
   try {
@@ -170,7 +172,8 @@ document.getElementById("sidebarTerminal").addEventListener("click", openTermina
 document.getElementById("docsButton")?.addEventListener("click", () => window.kaliWindows.openDocs());
 document.getElementById("updatePackages").addEventListener("click", updatePackages);
 document.getElementById("openHome").addEventListener("click", openHome);
-document.getElementById("filesTerminal").addEventListener("click", openTerminal);\ndocument.getElementById("refreshMetrics").addEventListener("click", refreshControlCenter);
+document.getElementById("filesTerminal").addEventListener("click", openTerminal);
+document.getElementById("refreshMetrics").addEventListener("click", refreshControlCenter);
 document.getElementById("installSelected").addEventListener("click", () => {
   const selected = [...document.querySelectorAll(".tool-card input:checked")].map(input => input.value);
   const custom = document.getElementById("customPackages").value.trim();
@@ -180,4 +183,54 @@ document.getElementById("installSelected").addEventListener("click", () => {
 });
 document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => { showPage(button.dataset.page); if (button.dataset.page === "control") refreshControlCenter(); }));
 document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.go)));
-refreshStatus();\nsetInterval(() => { if (document.getElementById("controlPage").classList.contains("active")) refreshControlCenter(); }, 10000);\n
+refreshStatus();
+setInterval(() => { if (document.getElementById("controlPage").classList.contains("active")) refreshControlCenter(); }, 10000);
+
+
+const terminalOutput = document.getElementById("terminalOutput");
+const terminalCommand = document.getElementById("terminalCommand");
+const terminalConnect = document.getElementById("terminalConnect");
+const terminalState = document.getElementById("terminalState");
+function appendTerminalOutput(value) {
+  terminalOutput.textContent += value;
+  if (terminalOutput.textContent.length > 120000) terminalOutput.textContent = terminalOutput.textContent.slice(-90000);
+  terminalOutput.scrollTop = terminalOutput.scrollHeight;
+}
+window.kaliWindows.onTerminalData(appendTerminalOutput);
+window.kaliWindows.onTerminalExit(code => {
+  terminalState.textContent = "Exited (" + code + ")";
+  terminalCommand.disabled = true;
+  document.getElementById("terminalSend").disabled = true;
+  terminalConnect.disabled = false;
+  terminalConnect.textContent = "Reconnect";
+});
+terminalConnect.addEventListener("click", async () => {
+  terminalConnect.disabled = true;
+  terminalState.textContent = "Connecting…";
+  const result = await window.kaliWindows.startTerminal();
+  if (!result.ok) {
+    terminalState.textContent = "Disconnected";
+    notify(result.message || "Could not start the Kali terminal.");
+    terminalConnect.disabled = false;
+    return;
+  }
+  terminalState.textContent = "Connected";
+  terminalConnect.textContent = "Connected";
+  terminalCommand.disabled = false;
+  document.getElementById("terminalSend").disabled = false;
+  terminalCommand.focus();
+  appendTerminalOutput("\\r\\n[Connected to Kali Linux]\\r\\n");
+});
+document.getElementById("terminalForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const command = terminalCommand.value;
+  if (!command.trim()) return;
+  const result = await window.kaliWindows.writeTerminal(command + "\\n");
+  if (!result.ok) notify(result.message || "Could not send command.");
+  terminalCommand.value = "";
+});
+document.getElementById("terminalClear").addEventListener("click", () => { terminalOutput.textContent = ""; });
+document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => {
+  showPage(button.dataset.page);
+  if (button.dataset.page === "control") refreshControlCenter();
+}));
