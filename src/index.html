@@ -1,25 +1,50 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kali Windows</title><link rel="stylesheet" href="styles.css">
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kali Windows</title><link rel="stylesheet" href="styles.css"></head>
 <body>
   <aside class="sidebar">
     <div class="brand"><span class="mark">K</span><div><strong>KALI</strong><small>WINDOWS</small></div></div>
-    <nav><button class="nav active">◈　 Overview</button><button class="nav" id="terminalNav">⌁　 Terminal</button><button class="nav" id="toolsNav">▦　 Tools</button></nav>
-    <div class="side-note">Kali Linux running on Windows, powered by WSL2.</div>
+    <p class="side-label">WORKSPACE</p>
+    <nav>
+      <button class="nav active" data-page="overview">◈　 Overview</button>
+      <button class="nav" data-page="tools">▦　 Tools manager</button>
+      <button class="nav" data-page="files">▤　 Linux files</button>
+    </nav>
+    <p class="side-label lower-label">QUICK ACTIONS</p>
+    <button class="nav" id="sidebarTerminal">⌁　 New terminal</button>
+    <div class="side-note">Kali Linux on Windows, powered by WSL2.</div>
   </aside>
   <main>
-    <header><div><p class="eyebrow">LINUX WORKSPACE</p><h1>Your security lab.</h1><p class="muted">A clean home for your Kali environment on Windows.</p></div><div class="status-pill"><i></i><span id="statusText">Checking system…</span></div></header>
-    <section class="hero">
-      <div><p class="eyebrow">YOUR ENVIRONMENT</p><h2>Kali Linux <span>↗</span></h2><p id="environmentText">Checking whether WSL2 and Kali are ready.</p><button class="primary" id="setupButton">Check environment</button><button class="secondary" id="terminalButton">Open Kali terminal</button></div>
-      <div class="orb"><div class="orb-inner">K</div></div>
+    <header><div><p class="eyebrow">LINUX WORKSPACE</p><h1 id="pageTitle">Your security lab.</h1><p class="muted" id="pageSubtitle">A home for your Kali environment on Windows.</p></div><div class="status-pill"><i></i><span id="statusText">Checking system…</span></div></header>
+    <section id="overviewPage" class="page active">
+      <section class="hero">
+        <div><p class="eyebrow">YOUR ENVIRONMENT</p><h2>Kali Linux <span>↗</span></h2><p id="environmentText">Checking whether WSL2 and Kali are ready.</p><button class="primary" id="setupButton">Check environment</button><button class="secondary" id="terminalButton">Open Kali terminal</button></div>
+        <div class="orb"><div class="orb-inner">K</div></div>
+      </section>
+      <section class="cards">
+        <article class="card"><div class="card-icon">⌘</div><h3>Terminal</h3><p>Open another Kali shell in Windows Terminal.</p><button class="text-button" id="openTerminalCard">New terminal →</button></article>
+        <article class="card"><div class="card-icon">⬡</div><h3>Tools manager</h3><p>Install useful Linux packages from a curated list.</p><button class="text-button" data-go="tools">Manage tools →</button></article>
+        <article class="card"><div class="card-icon">▤</div><h3>Linux files</h3><p>Browse your Kali home folder using Windows Explorer.</p><button class="text-button" data-go="files">Open files →</button></article>
+      </section>
     </section>
-    <section class="cards">
-      <article class="card"><div class="card-icon">⌘</div><h3>Terminal</h3><p>Launch your Kali shell in a native Windows terminal.</p><button class="text-button" id="openTerminalCard">Open terminal →</button></article>
-      <article class="card"><div class="card-icon">⬡</div><h3>Tools</h3><p>Prepare a curated toolbox for learning and authorized testing.</p><span class="tag">Coming next</span></article>
-      <article class="card"><div class="card-icon">▤</div><h3>Documentation</h3><p>Quick access to official Kali and WSL guides.</p><button class="text-button" id="docsButton">Read the guides →</button></article>
+    <section id="toolsPage" class="page">
+      <div class="section-heading"><div><h2>Tools manager</h2><p>Choose packages to install through Kali's APT package manager.</p></div><button class="secondary" id="updatePackages">Update package lists</button></div>
+      <div class="tool-grid">
+        <label class="tool-card"><input type="checkbox" value="nmap"><span><b>Nmap</b><small>Network discovery and auditing</small></span><em>Network</em></label>
+        <label class="tool-card"><input type="checkbox" value="git"><span><b>Git</b><small>Version control</small></span><em>Developer</em></label>
+        <label class="tool-card"><input type="checkbox" value="curl"><span><b>cURL</b><small>Transfer data from URLs</small></span><em>Network</em></label>
+        <label class="tool-card"><input type="checkbox" value="python3"><span><b>Python 3</b><small>Python runtime</small></span><em>Developer</em></label>
+        <label class="tool-card"><input type="checkbox" value="whois"><span><b>WHOIS</b><small>Domain registration lookup</small></span><em>Network</em></label>
+        <label class="tool-card"><input type="checkbox" value="dnsutils"><span><b>DNS utilities</b><small>dig and nslookup tools</small></span><em>Network</em></label>
+        <label class="tool-card"><input type="checkbox" value="net-tools"><span><b>Net-tools</b><small>Classic network utilities</small></span><em>System</em></label>
+        <label class="tool-card"><input type="checkbox" value="htop"><span><b>htop</b><small>Interactive process viewer</small></span><em>System</em></label>
+      </div>
+      <div class="custom-install"><div><h3>Install another package</h3><p>Enter Debian package names separated by commas. Only package names are accepted.</p></div><input id="customPackages" type="text" placeholder="e.g. jq, tree, unzip" autocomplete="off"><button class="primary" id="installSelected">Install selected</button></div>
+      <p class="hint">Installs open in a separate Kali terminal so you can see progress and enter your Linux password if sudo asks.</p>
+    </section>
+    <section id="filesPage" class="page">
+      <div class="workspace-card"><div class="workspace-icon">▤</div><h2>Your Kali home folder</h2><p>Open the Linux home directory in Windows File Explorer. Files remain inside the WSL Linux filesystem.</p><button class="primary" id="openHome">Open Linux files</button><button class="secondary" id="filesTerminal">Open terminal</button></div>
+      <div class="info-note"><b>Tip</b><span>In Kali, use <code>explorer.exe .</code> to open the current Linux directory in Windows Explorer.</span></div>
     </section>
     <footer>KALI WINDOWS <span>Unofficial community desktop companion · Not affiliated with Kali Linux</span></footer>
     <div id="message" role="status" aria-live="polite"></div>
