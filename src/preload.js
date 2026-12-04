@@ -8,5 +8,10 @@ contextBridge.exposeInMainWorld("kaliWindows", {
   installPackages: packages => ipcRenderer.invoke("linux:install-packages", packages),
   getControlCenterMetrics: () => ipcRenderer.invoke("linux:metrics"),
   serviceAction: (service, action) => ipcRenderer.invoke("linux:service-action", service, action),
+  startTerminal: () => ipcRenderer.invoke("terminal:start"),
+  writeTerminal: input => ipcRenderer.invoke("terminal:write", input),
+  stopTerminal: () => ipcRenderer.invoke("terminal:stop"),
+  onTerminalData: callback => ipcRenderer.on("terminal:data", (_event, data) => callback(data)),
+  onTerminalExit: callback => ipcRenderer.on("terminal:exit", (_event, code) => callback(code)),
   openDocs: () => ipcRenderer.invoke("app:open-docs")
 });
