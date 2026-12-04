@@ -15,13 +15,13 @@ function createTerminalSession(options = {}) {
     start(onData = () => {}, onExit = () => {}) {
       if (child && !closed) return { ok: true, alreadyRunning: true };
       closed = false;
-      child = spawnProcess("wsl.exe", ["-d", "kali-linux", "--", "bash", "-l"], {
+      child = spawnProcess("wsl.exe", ["-d", "kali-linux", "--", "bash", "-i", "-l"], {
         windowsHide: true, stdio: ["pipe", "pipe", "pipe"]
       });
       child.stdout.on("data", chunk => onData(String(chunk)));
       child.stderr.on("data", chunk => onData(String(chunk)));
       child.on("close", code => { closed = true; onExit(code); });
-      child.on("error", error => { closed = true; onData("\\r\\n[Terminal error] " + error.message + "\\r\\n"); });
+      child.on("error", error => { closed = true; onData("\r\n[Terminal error] " + error.message + "\r\n"); });
       return { ok: true };
     },
     write(input) {
