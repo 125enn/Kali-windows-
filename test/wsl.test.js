@@ -30,3 +30,31 @@ test("rejects shell metacharacters and malformed package names", () => {
 test("builds apt install arguments without a shell", () => {
   assert.deepEqual(buildAptInstallArgs(["nmap", "git"]), ["-d", "kali-linux", "--", "sudo", "apt-get", "install", "-y", "nmap", "git"]);
 });
+
+const { parseControlCenterOutput, validateServiceName } = require("../src/linux-control");
+
+test("parses CPU, memory, disk, interfaces, processes and services from metrics output", () => {
+  const parsed = parseControlCenterOutput([
+    "cpu|0.42|0.30|0.20",
+    "memory|4096|2048|8192",
+    "disk|/|40|100|40%",
+    "interface|eth0|UP|172.20.1.2/20",
+    "process|123|sshd|1.2|0.4",
+    "service|ssh.service|active|running"
+  ].join("\\n"));
+  assert.equal(parsed.cpu.load1, 0.42);
+  assert.equal(parsed.memory.usedMb, 2048);
+  assert.equal(parsed.disks[0].mount, "/");
+  assert.equal(parsed.interfaces[0].name, "eth0");
+  assert.equal(parsed.processes[0].pid, 123);
+  assert.equal(parsed.services[0].name, "ssh.service");
+});
+
+test("rejects malformed control center metric rows", () => {
+  assert.throws(() => parseControlCenterOutput("memory|not-a-number|2|3"), /Invalid memory metrics/);
+});
+
+test("validates service names before constructing management actions", () => {
+  assert.equal(validateServiceName("ssh.service"), "ssh.service");
+  assert.throws(() => validateServiceName("ssh; rm -rf /"), /Invalid service name/);
+});
