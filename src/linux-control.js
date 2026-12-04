@@ -5,7 +5,7 @@ const execFileAsync = promisify(execFile);
 const METRICS_SCRIPT = [
   "printf 'cpu|'",
   "awk '{print $1 \"|\" $2 \"|\" $3}' /proc/loadavg",
-  "awk '/MemTotal:/ {t=$2} /MemAvailable:/ {a=$2} END {printf \"memory|%.0f|%.0f|%.0f\\n\", (t-a)/1024, (t-a)/1024, t/1024}' /proc/meminfo",
+  "awk '/MemTotal:/ {t=$2} /MemAvailable:/ {a=$2} END {printf \"memory|%.0f|%.0f|%.0f\\n\", (t-a)/1024, a/1024, t/1024}' /proc/meminfo",
   "df -Pk / | awk 'NR==2 {printf \"disk|/|%.0f|%.0f|%s\\n\", $3/1024, $2/1024, $5}'",
   "ip -o -brief addr show up 2>/dev/null | awk '{printf \"interface|%s|%s|%s\\n\", $1, $2, $3}'",
   "ps -eo pid=,comm=,pcpu=,pmem= --sort=-pcpu | head -n 6 | awk '{printf \"process|%s|%s|%s|%s\\n\", $1, $2, $3, $4}'",
