@@ -46,8 +46,8 @@ function renderRows(targetId, rows, emptyText, buildRow) {
 
 function renderControlCenter(data) {
   if (data.cpu) {
-    document.getElementById("cpuLoad").textContent = data.cpu.load1.toFixed(2);
-    document.getElementById("cpuDetail").textContent = "1m / " + data.cpu.load5.toFixed(2) + " · 5m / " + data.cpu.load15.toFixed(2) + " · 15m";
+    document.getElementById("cpuLoad").textContent = Number(data.cpu.usagePercent).toFixed(1) + "%";
+    document.getElementById("cpuDetail").textContent = "Load average: " + Number(data.cpu.load1).toFixed(2) + " / " + Number(data.cpu.load5).toFixed(2) + " / " + Number(data.cpu.load15).toFixed(2) + " (1 / 5 / 15m)";
   }
   if (data.memory) {
     const used = data.memory.usedMb;
