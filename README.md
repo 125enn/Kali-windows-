@@ -6,6 +6,7 @@ An unofficial Electron desktop companion for running Kali Linux on Windows 11 th
 - Electron desktop dashboard with WSL/Kali status.
 - WSL2/Kali installation hand-off to the Windows administrator prompt.
 - Multiple Kali terminal windows using Windows Terminal.
+- Integrated xterm.js terminal powered by Windows ConPTY through node-pty, with ANSI colors, interactive keyboard input, dynamic resize, scrollback and support for full-screen TTY programs.
 - Tools manager for installing selected APT packages and refreshing package lists.
 - Curated starter packages: Nmap, Git, cURL, Python 3, WHOIS, DNS utilities, net-tools and htop.
 - Custom package installation with strict package-name validation (no shell command strings).
@@ -17,7 +18,7 @@ An unofficial Electron desktop companion for running Kali Linux on Windows 11 th
 - Windows 11
 - WSL2 and the Kali Linux distribution
 - Windows Terminal for the integrated new-terminal actions (available separately from WSL)
-- Node.js 22+ to build locally
+- Node.js 22+ and Visual Studio C++ Build Tools (required to compile the native node-pty module when a compatible prebuild is unavailable)
 
 ## Run locally
 ```powershell
