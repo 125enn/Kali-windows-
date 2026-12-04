@@ -9,6 +9,7 @@
       <button class="nav active" data-page="overview">◈　 Overview</button>
       <button class="nav" data-page="tools">▦　 Tools manager</button>
       <button class="nav" data-page="files">▤　 Linux files</button>
+      <button class="nav" data-page="control">◉　 Control center</button>
     </nav>
     <p class="side-label lower-label">QUICK ACTIONS</p>
     <button class="nav" id="sidebarTerminal">⌁　 New terminal</button>
@@ -26,6 +27,20 @@
         <article class="card"><div class="card-icon">⬡</div><h3>Tools manager</h3><p>Install useful Linux packages from a curated list.</p><button class="text-button" data-go="tools">Manage tools →</button></article>
         <article class="card"><div class="card-icon">▤</div><h3>Linux files</h3><p>Browse your Kali home folder using Windows Explorer.</p><button class="text-button" data-go="files">Open files →</button></article>
       </section>
+    </section>
+    <section id="controlPage" class="page">
+      <div class="section-heading"><div><h2>Advanced Linux Control Center</h2><p>Live read-only system telemetry from your Kali WSL distribution.</p></div><div class="control-actions"><span id="metricsUpdated" class="muted">Not refreshed yet</span><button class="secondary" id="refreshMetrics">Refresh now</button></div></div>
+      <div class="metric-grid">
+        <article class="metric-card"><span>CPU LOAD AVERAGE</span><strong id="cpuLoad">—</strong><small id="cpuDetail">1 / 5 / 15 minute load</small></article>
+        <article class="metric-card"><span>MEMORY USED</span><strong id="memoryUsed">—</strong><small id="memoryDetail">Waiting for metrics</small></article>
+        <article class="metric-card"><span>ROOT DISK</span><strong id="diskUsed">—</strong><small id="diskDetail">Waiting for metrics</small></article>
+      </div>
+      <div class="control-columns">
+        <article class="panel"><div class="panel-heading"><h3>Network interfaces</h3><span>ACTIVE</span></div><div id="interfacesList" class="data-list"><p class="empty">Refresh to load interfaces.</p></div></article>
+        <article class="panel"><div class="panel-heading"><h3>Top processes</h3><span>CPU ORDER</span></div><div id="processList" class="data-list"><p class="empty">Refresh to load processes.</p></div></article>
+      </div>
+      <article class="panel services-panel"><div class="panel-heading"><div><h3>Linux services</h3><p>Service actions open in a visible terminal and may ask for your sudo password.</p></div><span>SYSTEMD</span></div><div id="servicesList" class="data-list"><p class="empty">Refresh to load services.</p></div></article>
+      <p class="hint">Telemetry refreshes automatically every 10 seconds while this page is open. Service availability depends on whether systemd is enabled in your WSL Kali installation.</p>
     </section>
     <section id="toolsPage" class="page">
       <div class="section-heading"><div><h2>Tools manager</h2><p>Choose packages to install through Kali's APT package manager.</p></div><button class="secondary" id="updatePackages">Update package lists</button></div>
