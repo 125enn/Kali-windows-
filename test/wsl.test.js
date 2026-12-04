@@ -59,3 +59,14 @@ test("validates service names before constructing management actions", () => {
   assert.equal(validateServiceName("ssh.service"), "ssh.service");
   assert.throws(() => validateServiceName("ssh; rm -rf /"), /Invalid service name/);
 });
+
+const { validateTerminalInput } = require("../src/terminal");
+
+test("accepts normal terminal commands and multiline input", () => {
+  assert.equal(validateTerminalInput("pwd\nls -la\n"), "pwd\nls -la\n");
+});
+
+test("rejects oversized and null-byte terminal input", () => {
+  assert.throws(() => validateTerminalInput("x".repeat(8193)), /too long/);
+  assert.throws(() => validateTerminalInput("bad\\0input"), /invalid character/);
+});
