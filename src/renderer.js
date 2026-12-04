@@ -187,26 +187,61 @@ refreshStatus();
 setInterval(() => { if (document.getElementById("controlPage").classList.contains("active")) refreshControlCenter(); }, 10000);
 
 
-const terminalOutput = document.getElementById("terminalOutput");
-const terminalCommand = document.getElementById("terminalCommand");
+const terminalViewport = document.getElementById("terminalViewport");
 const terminalConnect = document.getElementById("terminalConnect");
+const terminalDisconnect = document.getElementById("terminalDisconnect");
 const terminalState = document.getElementById("terminalState");
-function appendTerminalOutput(value) {
-  terminalOutput.textContent += value;
-  if (terminalOutput.textContent.length > 120000) terminalOutput.textContent = terminalOutput.textContent.slice(-90000);
-  terminalOutput.scrollTop = terminalOutput.scrollHeight;
+const terminal = new window.Terminal({
+  cursorBlink: true,
+  convertEol: true,
+  scrollback: 5000,
+  fontFamily: '"Cascadia Code", Consolas, "Courier New", monospace',
+  fontSize: 13,
+  theme: {
+    background: "#080b12", foreground: "#e5e7eb",
+    cursor: "#a5a6ff", selectionBackground: "#45486b",
+    black: "#10131b", brightBlack: "#6b7280",
+    green: "#78dba5", brightGreen: "#9bf0bd",
+    blue: "#8c9cff", brightBlue: "#aeb8ff",
+    cyan: "#78dce8", brightCyan: "#a4f0f5",
+    yellow: "#e8c77d", brightYellow: "#f5dfa8",
+    red: "#ef8585", brightRed: "#ffaaaa"
+  }
+});
+const fitAddon = new window.FitAddon.FitAddon();
+terminal.loadAddon(fitAddon);
+terminal.open(terminalViewport);
+let terminalConnected = false;
+let resizeTimer = null;
+
+function fitTerminal() {
+  if (!terminalViewport.clientWidth || !terminalViewport.clientHeight) return;
+  try {
+    fitAddon.fit();
+    if (terminalConnected) window.kaliWindows.resizeTerminal(terminal.cols, terminal.rows);
+  } catch (error) {
+    notify("Terminal resize failed: " + error.message);
+  }
 }
-window.kaliWindows.onTerminalData(appendTerminalOutput);
+terminal.onData(data => {
+  if (!terminalConnected) return;
+  window.kaliWindows.writeTerminal(data).then(result => {
+    if (!result.ok) notify(result.message || "Could not send terminal input.");
+  }).catch(error => notify(error.message));
+});
+window.kaliWindows.onTerminalData(data => terminal.write(data));
 window.kaliWindows.onTerminalExit(code => {
+  terminalConnected = false;
   terminalState.textContent = "Exited (" + code + ")";
-  terminalCommand.disabled = true;
-  document.getElementById("terminalSend").disabled = true;
   terminalConnect.disabled = false;
   terminalConnect.textContent = "Reconnect";
+  terminalDisconnect.disabled = true;
+  terminal.writeln("\\r\\n[Session ended]");
 });
 terminalConnect.addEventListener("click", async () => {
   terminalConnect.disabled = true;
   terminalState.textContent = "Connecting…";
+  fitTerminal();
   const result = await window.kaliWindows.startTerminal();
   if (!result.ok) {
     terminalState.textContent = "Disconnected";
@@ -214,23 +249,30 @@ terminalConnect.addEventListener("click", async () => {
     terminalConnect.disabled = false;
     return;
   }
+  terminalConnected = true;
   terminalState.textContent = "Connected";
   terminalConnect.textContent = "Connected";
-  terminalCommand.disabled = false;
-  document.getElementById("terminalSend").disabled = false;
-  terminalCommand.focus();
-  appendTerminalOutput("\r\n[Connected to Kali Linux]\r\n");
+  terminalDisconnect.disabled = false;
+  fitTerminal();
+  terminal.focus();
 });
-document.getElementById("terminalForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const command = terminalCommand.value;
-  if (!command.trim()) return;
-  const result = await window.kaliWindows.writeTerminal(command + "\n");
-  if (!result.ok) notify(result.message || "Could not send command.");
-  terminalCommand.value = "";
+terminalDisconnect.addEventListener("click", async () => {
+  await window.kaliWindows.stopTerminal();
+  terminalConnected = false;
+  terminalState.textContent = "Disconnected";
+  terminalConnect.disabled = false;
+  terminalConnect.textContent = "Reconnect";
+  terminalDisconnect.disabled = true;
 });
-document.getElementById("terminalClear").addEventListener("click", () => { terminalOutput.textContent = ""; });
+document.getElementById("terminalClear").addEventListener("click", () => terminal.clear());
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(fitTerminal, 100);
+});
+if (window.ResizeObserver) {
+  const terminalObserver = new ResizeObserver(() => fitTerminal());
+  terminalObserver.observe(terminalViewport);
+}
 document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => {
-  showPage(button.dataset.page);
-  if (button.dataset.page === "control") refreshControlCenter();
+  if (button.dataset.page === "terminal") setTimeout(() => { fitTerminal(); terminal.focus(); }, 60);
 }));
