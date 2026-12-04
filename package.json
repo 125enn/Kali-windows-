@@ -6,7 +6,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "postinstall": "electron-builder install-app-deps"
   },
   "devDependencies": {
     "electron": "^39.2.7",
@@ -15,9 +16,31 @@
   "build": {
     "appId": "com.125enn.kaliwindows",
     "productName": "Kali Windows",
-    "directories": { "output": "dist" },
-    "files": ["src/**/*", "scripts/**/*", "package.json"],
-    "win": { "target": ["nsis"], "artifactName": "Kali-Windows-Setup-${version}.${ext}" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "scripts/**/*",
+      "package.json",
+      "node_modules/@xterm/**/*",
+      "node_modules/node-pty/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Kali-Windows-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "node-pty": "^1.1.0"
   }
 }
