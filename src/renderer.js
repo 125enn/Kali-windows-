@@ -15,6 +15,7 @@ function notify(text) {
 const pages = {
   overview: ["Your security lab.", "A home for your Kali environment on Windows."],
   tools: ["Tools manager.", "Install and maintain packages in your Kali environment."],
+  apps: ["Linux applications.", "Install and launch graphical Linux applications."],
   files: ["Linux workspace.", "Browse files stored inside your Kali distribution."],
   control: ["Advanced control center.", "Monitor and manage your Kali Linux environment."],
   terminal: ["Integrated Kali terminal.", "Run commands directly inside your Kali WSL environment."]
@@ -153,6 +154,49 @@ async function updatePackages() {
   const result = await window.kaliWindows.updatePackageIndex();
   notify(result.message || "Could not start package list update.");
 }
+async function loadLinuxApps() {
+  const target = document.getElementById("linuxAppsGrid");
+  target.replaceChildren(makeCell("p", "empty", "Loading application catalog…"));
+  try {
+    const result = await window.kaliWindows.getLinuxApps();
+    if (!result.ok) { target.replaceChildren(makeCell("p", "empty", result.message || "Could not load applications.")); return; }
+    target.replaceChildren();
+    result.apps.forEach(app => {
+      const card = makeCell("article", "linux-app-card");
+      const top = makeCell("div", "linux-app-top");
+      top.append(makeCell("span", "linux-app-icon", app.name.slice(0, 1)), makeCell("em", "app-category", app.category));
+      card.append(top, makeCell("h3", "", app.name), makeCell("p", "", app.description));
+      const actions = makeCell("div", "linux-app-actions");
+      const install = makeCell("button", "primary", "Install");
+      install.type = "button";
+      install.addEventListener("click", async () => {
+        install.disabled = true;
+        const outcome = await window.kaliWindows.installLinuxApp(app.id);
+        notify(outcome.message || "Install request sent.");
+        install.disabled = false;
+      });
+      const launch = makeCell("button", "secondary", "Launch");
+      launch.type = "button";
+      launch.addEventListener("click", async () => {
+        const outcome = await window.kaliWindows.launchLinuxApp(app.id);
+        notify(outcome.message || "Launch request sent.");
+      });
+      const remove = makeCell("button", "mini-button", "Remove");
+      remove.type = "button";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm("Remove " + app.name + " from Kali?")) return;
+        const outcome = await window.kaliWindows.removeLinuxApp(app.id);
+        notify(outcome.message || "Remove request sent.");
+      });
+      actions.append(install, launch, remove);
+      card.append(actions);
+      target.append(card);
+    });
+  } catch (error) {
+    target.replaceChildren(makeCell("p", "empty", error.message || "Could not load applications."));
+  }
+}
+
 async function installPackages(packages) {
   const result = await window.kaliWindows.installPackages(packages);
   if (result.ok) {
@@ -171,6 +215,7 @@ document.getElementById("openTerminalCard").addEventListener("click", openTermin
 document.getElementById("sidebarTerminal").addEventListener("click", openTerminal);
 document.getElementById("docsButton")?.addEventListener("click", () => window.kaliWindows.openDocs());
 document.getElementById("updatePackages").addEventListener("click", updatePackages);
+document.getElementById("refreshApps").addEventListener("click", loadLinuxApps);
 document.getElementById("openHome").addEventListener("click", openHome);
 document.getElementById("filesTerminal").addEventListener("click", openTerminal);
 document.getElementById("refreshMetrics").addEventListener("click", refreshControlCenter);
@@ -181,7 +226,7 @@ document.getElementById("installSelected").addEventListener("click", () => {
   if (!selected.length) return notify("Choose at least one package or enter package names.");
   installPackages(selected);
 });
-document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => { showPage(button.dataset.page); if (button.dataset.page === "control") refreshControlCenter(); }));
+document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => { showPage(button.dataset.page); if (button.dataset.page === "control") refreshControlCenter(); if (button.dataset.page === "apps") loadLinuxApps(); }));
 document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.go)));
 refreshStatus();
 setInterval(() => { if (document.getElementById("controlPage").classList.contains("active")) refreshControlCenter(); }, 10000);
