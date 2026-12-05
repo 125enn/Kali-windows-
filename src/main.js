@@ -4,6 +4,7 @@ const { getWslStatus, startKaliInstall } = require("./wsl");
 const { launchWslTerminal, openLinuxHome, installPackages, updatePackageIndex, validatePackageNames } = require("./linux-tools");
 const { getControlCenterMetrics, openServiceAction } = require("./linux-control");
 const { createTerminalSession } = require("./terminal");
+const { getLinuxApps, installLinuxApp, removeLinuxApp, launchLinuxApp, validateLinuxAppId } = require("./linux-apps");
 const terminalSession = createTerminalSession();
 
 function createWindow() {
@@ -46,6 +47,22 @@ ipcMain.handle("linux:install-packages", async (_event, input) => {
     const packages = validatePackageNames(input);
     return installPackages(packages);
   } catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle("linux:apps:list", async () => {
+  try { await requireKali(); return { ok: true, apps: getLinuxApps() }; }
+  catch (error) { return { ok: false, message: error.message, apps: [] }; }
+});
+ipcMain.handle("linux:apps:install", async (_event, id) => {
+  try { await requireKali(); validateLinuxAppId(id); return installLinuxApp(id); }
+  catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle("linux:apps:remove", async (_event, id) => {
+  try { await requireKali(); validateLinuxAppId(id); return removeLinuxApp(id); }
+  catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle("linux:apps:launch", async (_event, id) => {
+  try { await requireKali(); validateLinuxAppId(id); return launchLinuxApp(id); }
+  catch (error) { return { ok: false, message: error.message }; }
 });
 ipcMain.handle("linux:metrics", async () => {
   try { await requireKali(); return { ok: true, data: await getControlCenterMetrics() }; }
