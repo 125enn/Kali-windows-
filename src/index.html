@@ -8,6 +8,7 @@
     <nav>
       <button class="nav active" data-page="overview">◈　 Overview</button>
       <button class="nav" data-page="tools">▦　 Tools manager</button>
+      <button class="nav" data-page="apps">▣　 Linux apps</button>
       <button class="nav" data-page="files">▤　 Linux files</button>
       <button class="nav" data-page="control">◉　 Control center</button>
       <button class="nav" data-page="terminal">⌁　 Integrated terminal</button>
@@ -62,6 +63,11 @@
       </div>
       <div class="custom-install"><div><h3>Install another package</h3><p>Enter Debian package names separated by commas. Only package names are accepted.</p></div><input id="customPackages" type="text" placeholder="e.g. jq, tree, unzip" autocomplete="off"><button class="primary" id="installSelected">Install selected</button></div>
       <p class="hint">Installs open in a separate Kali terminal so you can see progress and enter your Linux password if sudo asks.</p>
+    </section>
+    <section id="appsPage" class="page">
+      <div class="section-heading"><div><h2>Linux application manager</h2><p>Install desktop applications in Kali and launch them on your Windows desktop through WSLg.</p></div><button class="secondary" id="refreshApps">Refresh catalog</button></div>
+      <div id="linuxAppsGrid" class="linux-app-grid"><p class="empty">Loading application catalog…</p></div>
+      <p class="hint">Install opens a visible Kali terminal so you can review APT output and enter your sudo password. Launch requires WSLg/WSL GUI support to be available and the application to be installed.</p>
     </section>
     <section id="filesPage" class="page">
       <div class="workspace-card"><div class="workspace-icon">▤</div><h2>Your Kali home folder</h2><p>Open the Linux home directory in Windows File Explorer. Files remain inside the WSL Linux filesystem.</p><button class="primary" id="openHome">Open Linux files</button><button class="secondary" id="filesTerminal">Open terminal</button></div>
